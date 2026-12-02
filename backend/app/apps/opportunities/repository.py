@@ -78,6 +78,28 @@ class OpportunityRepository:
         rows = result.all()
         return [item for item, _ in rows if item is not None], rows[0][1]
 
+    async def deadlines(
+        self, start: datetime, end: datetime, not_before: datetime | None, limit: int
+    ) -> list[Opportunity]:
+        statement = select(Opportunity).where(
+            PUBLIC, Opportunity.deadline >= start, Opportunity.deadline < end
+        )
+        if not_before is not None:
+            statement = statement.where(Opportunity.deadline >= not_before)
+        result = await self.session.scalars(
+            statement.order_by(Opportunity.deadline, Opportunity.id).limit(limit)
+        )
+        return list(result)
+
+    async def rolling(self, limit: int) -> list[Opportunity]:
+        result = await self.session.scalars(
+            select(Opportunity)
+            .where(PUBLIC, Opportunity.is_rolling)
+            .order_by(func.lower(Opportunity.title), Opportunity.id)
+            .limit(limit)
+        )
+        return list(result)
+
     async def find_public(self, slug: str) -> Opportunity | None:
         return await self.session.scalar(
             select(Opportunity).where(PUBLIC, Opportunity.slug == slug)

@@ -7,6 +7,8 @@ from app.apps.opportunities.schemas import (
     CatalogQuery,
     CatalogStats,
     CategoryOption,
+    DeadlineCalendar,
+    DeadlineQuery,
     FilterOptions,
     OpportunityDetails,
     OpportunitySummary,
@@ -37,6 +39,19 @@ async def details(
     service: Opportunities,
 ) -> OpportunityDetails:
     return await service.details(slug)
+
+
+@router.get(
+    "/deadlines", responses={422: {"model": ErrorResponse, "description": "Invalid window"}}
+)
+async def deadlines(
+    query: Annotated[DeadlineQuery, Query()], service: Opportunities
+) -> DeadlineCalendar:
+    """Fixed deadlines in a bounded UTC window, plus rolling entries listed separately.
+
+    Expired deadlines are excluded unless `include_expired=true`. Unknown deadlines are omitted.
+    """
+    return await service.deadlines(query)
 
 
 @router.get("/categories")

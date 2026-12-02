@@ -15,7 +15,7 @@ from app.apps.submissions.exceptions import (
     SubmissionNotFound,
 )
 from app.apps.submissions.models import Submission
-from tests.integration.test_catalog import make_record
+from tests.integration.conftest import make_record
 from tests.integration.test_submissions import proposal
 
 

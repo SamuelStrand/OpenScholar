@@ -12,9 +12,12 @@ from app.apps.opportunities.exceptions import DemoCannotBeVerified, OpportunityN
 from app.apps.opportunities.models import Opportunity
 from app.apps.opportunities.repository import OpportunityRepository
 from app.apps.opportunities.schemas import (
+    CALENDAR_LIMIT,
     CatalogQuery,
     CatalogStats,
     CategoryOption,
+    DeadlineCalendar,
+    DeadlineQuery,
     FilterOptions,
     OpportunityDetails,
     OpportunityInput,
@@ -57,6 +60,22 @@ class OpportunityService:
         if opportunity is None:
             raise OpportunityNotFound()
         return public_record(OpportunityDetails, opportunity, datetime.now(UTC))
+
+    async def deadlines(self, query: DeadlineQuery) -> DeadlineCalendar:
+        now = datetime.now(UTC)
+        fixed = await self.repository.deadlines(
+            query.start, query.end, None if query.include_expired else now, CALENDAR_LIMIT + 1
+        )
+        rolling = await self.repository.rolling(CALENDAR_LIMIT + 1)
+        return DeadlineCalendar(
+            start=query.start.astimezone(UTC),
+            end=query.end.astimezone(UTC),
+            fixed=[public_record(OpportunitySummary, item, now) for item in fixed[:CALENDAR_LIMIT]],
+            rolling=[
+                public_record(OpportunitySummary, item, now) for item in rolling[:CALENDAR_LIMIT]
+            ],
+            truncated=len(fixed) > CALENDAR_LIMIT or len(rolling) > CALENDAR_LIMIT,
+        )
 
     @staticmethod
     def categories() -> list[CategoryOption]:
