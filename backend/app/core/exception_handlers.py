@@ -1,5 +1,3 @@
-from logging import getLogger
-
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -11,8 +9,6 @@ from app.core.exceptions import (
     ConflictError,
     NotFoundError,
 )
-
-logger = getLogger(__name__)
 
 
 def error_response(status: int, code: str, message: str, **details: object) -> JSONResponse:
@@ -48,8 +44,3 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
         response.headers.update(exc.headers or {})
         return response
-
-    @app.exception_handler(Exception)
-    async def unexpected_error(_request: Request, exc: Exception) -> JSONResponse:
-        logger.error("Unhandled application error (%s)", type(exc).__name__)
-        return error_response(500, "internal_error", "The request could not be completed.")

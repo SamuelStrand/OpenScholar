@@ -6,7 +6,7 @@ from app.api.v1 import router
 from app.core.config import Settings
 from app.core.exception_handlers import register_exception_handlers
 from app.core.lifespan import lifespan
-from app.core.middleware import RequestSizeLimit
+from app.core.middleware import RequestSizeLimit, SafeRequestErrors
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -21,6 +21,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     application.state.settings = settings
     register_exception_handlers(application)
     application.add_middleware(RequestSizeLimit, limit=settings.max_request_bytes)
+    application.add_middleware(SafeRequestErrors)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
