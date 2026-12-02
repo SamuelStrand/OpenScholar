@@ -37,7 +37,7 @@
     "@vitejs/plugin-react": "^6",
     "eslint": "^10.16.0",
     "eslint-plugin-react-hooks": "^7",
-    "globals": "^16",
+    "globals": "^17",
     "jsdom": "^28",
     "openapi-typescript": "^7",
     "tailwindcss": "^4",
