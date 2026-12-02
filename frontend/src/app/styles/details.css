@@ -1,0 +1,26 @@
+.details-intro { background: #e9efe7; border-bottom: 1px solid var(--border); }
+.details-intro h1 { max-width: 53rem; }
+.details-intro .badges { margin-bottom: .85rem; }
+.back-link { width: fit-content; display: flex; align-items: center; gap: .45rem; min-height: 44px; margin-bottom: 1rem; color: var(--primary); font-weight: 620; font-size: .91rem; }
+.back-link:hover, .reading-content a:hover, .source-details a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.details-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); gap: clamp(1.5rem, 5vw, 4rem); align-items: start; padding-block: 2rem 3.5rem; }
+.reading-content { display: grid; gap: 1.75rem; }
+.reading-content section { display: grid; gap: .6rem; }
+.reading-content section p { white-space: pre-line; line-height: 1.7; color: var(--muted-foreground); overflow-wrap: anywhere; max-width: 68ch; }
+.reading-content a, .source-details a { color: var(--primary); font-weight: 620; text-decoration: underline; text-underline-offset: .2em; }
+.demo-notice { padding: .75rem 1rem; border: 1px solid #e4d9b9; border-radius: var(--radius); background: #f4eedf; color: #604b23; }
+.summary-panel { padding: 1.2rem; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); overflow-wrap: anywhere; }
+.summary-panel dl { margin: .85rem 0 1rem; display: grid; gap: .75rem; }
+.summary-panel dl div { border-bottom: 1px solid #e6ece5; padding-bottom: .55rem; }
+.summary-panel dt { display: flex; align-items: center; gap: .4rem; font-size: .83rem; color: var(--muted-foreground); }
+.summary-panel dd { margin: .2rem 0 0 1.45rem; font-weight: 650; }
+.summary-panel .button { width: 100%; }
+.source-details { margin-top: .85rem; }
+.source-details h3 { font-weight: 650; font-size: .88rem; }
+.source-details a { display: inline-flex; gap: .3rem; align-items: center; min-height: 36px; font-size: .86rem; }
+.source-details p { color: var(--muted-foreground); font-size: .82rem; }
+.page-space { padding-block: 2rem 3.5rem; }
+.missing-page p { margin-block: .75rem 1.2rem; color: var(--muted-foreground); }
+.about-page { justify-items: start; }
+
+@media (max-width: 720px) { .details-layout { grid-template-columns: 1fr; } }
