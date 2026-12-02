@@ -1,0 +1,6 @@
+alembic
+asyncpg
+fastapi
+pydantic-settings
+sqlalchemy[asyncio]>=2.0,<2.1
+uvicorn
