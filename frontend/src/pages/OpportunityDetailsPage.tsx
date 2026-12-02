@@ -10,6 +10,7 @@ import {
   fundingLabels,
   safeExternalUrl,
 } from '@/features/opportunities/utils/presentation'
+import { SaveButton } from '@/features/saved/SaveButton'
 import { ApiError } from '@/shared/api/client'
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle'
 import { Button } from '@/shared/ui/button'
@@ -29,7 +30,7 @@ export function OpportunityDetailsPage() {
   }
 
   const previous =
-    typeof state?.catalogUrl === 'string' && /^\/(?:opportunities)?(?:\?|$)/.test(state.catalogUrl)
+    typeof state?.catalogUrl === 'string' && /^\/(?:opportunities|saved|deadlines)?(?:\?|$)/.test(state.catalogUrl)
       ? state.catalogUrl
       : '/'
   const back = (
@@ -69,6 +70,9 @@ export function OpportunityDetailsPage() {
           <OpportunityBadges item={item} />
           <h1>{item.title}</h1>
           <p>{item.organization}</p>
+          <div className="intro-actions">
+            <SaveButton slug={item.slug} title={item.title} />
+          </div>
         </div>
       </section>
       <div className="shell details-layout">

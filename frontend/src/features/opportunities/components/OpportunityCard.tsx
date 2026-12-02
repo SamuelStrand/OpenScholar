@@ -10,6 +10,7 @@ import {
   Medal,
   Sun,
 } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Opportunity } from '../types'
 import {
@@ -46,7 +47,15 @@ export function OpportunityBadges({ item }: { item: Opportunity }) {
   )
 }
 
-export function OpportunityCard({ item, catalogUrl }: { item: Opportunity; catalogUrl: string }) {
+export function OpportunityCard({
+  item,
+  catalogUrl,
+  action,
+}: {
+  item: Opportunity
+  catalogUrl: string
+  action?: ReactNode
+}) {
   const Icon = categoryIcons[item.category]
   return (
     <article className="opportunity-card">
@@ -55,6 +64,7 @@ export function OpportunityCard({ item, catalogUrl }: { item: Opportunity; catal
           <Icon size={19} aria-hidden="true" />
         </span>
         <OpportunityBadges item={item} />
+        {action && <span className="card-action">{action}</span>}
       </div>
       <div>
         <h3>

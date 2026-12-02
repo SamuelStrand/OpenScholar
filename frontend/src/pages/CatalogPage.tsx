@@ -11,6 +11,7 @@ import {
 } from '@/features/filters/query'
 import { catalogQuery, filterOptionsQuery } from '@/features/opportunities/api/queries'
 import { OpportunityCard } from '@/features/opportunities/components/OpportunityCard'
+import { SaveButton } from '@/features/saved/SaveButton'
 import { useDocumentTitle } from '@/shared/hooks/useDocumentTitle'
 import { Button } from '@/shared/ui/button'
 import { StatusPanel } from '@/shared/ui/status-panel'
@@ -129,7 +130,11 @@ export function CatalogPage() {
             <ul className="opportunity-grid" aria-label="Opportunity results">
               {data.items.map((item) => (
                 <li key={item.id}>
-                  <OpportunityCard item={item} catalogUrl={location.pathname + location.search} />
+                  <OpportunityCard
+                    item={item}
+                    catalogUrl={location.pathname + location.search}
+                    action={<SaveButton slug={item.slug} title={item.title} compact />}
+                  />
                 </li>
               ))}
             </ul>
