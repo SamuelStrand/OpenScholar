@@ -10,6 +10,11 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://openscholar:openscholar@127.0.0.1:5432/openscholar"
     cors_origins: list[str] = []
     max_request_bytes: int = 65_536
+    # Community submissions accepted per client within the window.
+    submission_rate_limit: int = 10
+    submission_rate_window_seconds: int = 3_600
+    # Read the client address from this header only when a trusted proxy sets it.
+    client_ip_header: str | None = None
 
     @field_validator("database_url")
     @classmethod

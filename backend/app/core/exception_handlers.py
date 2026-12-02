@@ -8,6 +8,7 @@ from app.core.exceptions import (
     BusinessValidationError,
     ConflictError,
     NotFoundError,
+    RateLimitError,
 )
 
 
@@ -20,9 +21,17 @@ def error_response(status: int, code: str, message: str, **details: object) -> J
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(ApplicationError)
     async def application_error(_request: Request, exc: ApplicationError) -> JSONResponse:
-        statuses = {NotFoundError: 404, ConflictError: 409, BusinessValidationError: 422}
+        statuses = {
+            NotFoundError: 404,
+            ConflictError: 409,
+            BusinessValidationError: 422,
+            RateLimitError: 429,
+        }
         status = next((status for kind, status in statuses.items() if isinstance(exc, kind)), 400)
-        return error_response(status, exc.code, exc.message)
+        response = error_response(status, exc.code, exc.message)
+        if isinstance(exc, RateLimitError):
+            response.headers["Retry-After"] = str(exc.retry_after)
+        return response
 
     @app.exception_handler(RequestValidationError)
     async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:

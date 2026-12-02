@@ -19,3 +19,9 @@ class BusinessValidationError(ApplicationError):
 
 class InvalidStateError(ConflictError):
     pass
+
+
+class RateLimitError(ApplicationError):
+    def __init__(self, retry_after: int) -> None:
+        super().__init__("rate_limited", "Too many requests. Try again later.")
+        self.retry_after = retry_after
