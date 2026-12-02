@@ -77,6 +77,17 @@ class OpportunityService:
             truncated=len(fixed) > CALENDAR_LIMIT or len(rolling) > CALENDAR_LIMIT,
         )
 
+    async def public_extract(self, limit: int) -> tuple[list[OpportunityDetails], bool]:
+        """Every published record as its public detail projection, ordered by slug.
+
+        Includes expired entries, marked by deadline_status, so reusers see the full history.
+        Returns the records and whether the limit cut the extract short.
+        """
+        now = datetime.now(UTC)
+        rows = await self.repository.public_extract(limit + 1)
+        records = [public_record(OpportunityDetails, item, now) for item in rows[:limit]]
+        return records, len(rows) > limit
+
     @staticmethod
     def categories() -> list[CategoryOption]:
         return [

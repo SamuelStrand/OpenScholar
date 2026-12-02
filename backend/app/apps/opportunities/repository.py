@@ -100,6 +100,12 @@ class OpportunityRepository:
         )
         return list(result)
 
+    async def public_extract(self, limit: int) -> list[Opportunity]:
+        result = await self.session.scalars(
+            select(Opportunity).where(PUBLIC).order_by(Opportunity.slug).limit(limit)
+        )
+        return list(result)
+
     async def find_public(self, slug: str) -> Opportunity | None:
         return await self.session.scalar(
             select(Opportunity).where(PUBLIC, Opportunity.slug == slug)
