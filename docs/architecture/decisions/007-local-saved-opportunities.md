@@ -18,4 +18,4 @@ Saves persist in one browser and cannot be synchronized across devices in the MV
 
 ## Status
 
-Planned for OS-08.
+Accepted and implemented in OS-08. The stored value is `{"version": 1, "slugs": [...]}`, capped at 100 validated slugs.

@@ -52,6 +52,7 @@
 .submit-form legend { padding-inline: .35rem; font-weight: 700; }
 .submit-form .field textarea { width: 100%; padding: .55rem .65rem; border: 1px solid var(--border); border-radius: .45rem; background: var(--card); font: inherit; font-size: .9rem; font-weight: 450; resize: vertical; }
 .submit-form .field input, .submit-form .field select { font-size: .92rem; }
+.submit-form .field select { appearance: auto; padding-right: .65rem; }
 .submit-form [aria-invalid="true"] { border-color: #a33a2a; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
 .field-hint { color: var(--muted-foreground); font-size: .8rem; font-weight: 450; }

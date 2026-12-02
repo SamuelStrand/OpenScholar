@@ -22,3 +22,24 @@ Local checks ran on 2026-12-02 using Python 3.12.6, Node 24.14.1 and PostgreSQL 
 | GitHub Actions | Workflow files are configured. The work stayed local, so no remote run was inspected |
 
 The native PostgreSQL 16 test instance used the checksum-verified [Zonky test binary package](https://github.com/zonkyio/embedded-postgres-binaries). This was only a test-environment choice. The repository targets the official PostgreSQL image in Compose and CI.
+
+
+# Phase B verification
+
+Local checks ran on 2026-12-02 on Linux, using Python 3.12.12, Node 24.23.0 and PostgreSQL 16 (official `postgres:16` image in Podman). Integration tests used a dedicated `openscholar_test` database. The browser smoke used a separate `openscholar_demo` database.
+
+| Check | Observed result |
+| --- | --- |
+| Backend Ruff lint and format | Passed |
+| Alembic | `20261202_02` upgrades, and `alembic check` reports no drift. The round-trip test downgrades to base and upgrades again |
+| Backend pytest | 43 passed (25 Phase A, 18 new). New tests cover submission validation and privacy, the honeypot, 429, concurrent and repeated approval, slug conflicts with rollback, rejection, verification, the deadline window, export metadata, CSV formula neutralization and the official dataset |
+| Frontend lint, TypeScript, build | Passed |
+| Frontend Vitest | 19 passed across 7 files (9 new): saved storage and page, calendar helpers and page, suggestion form (success, field errors, 429), Open data and navigation |
+| OpenAPI | Regenerated from the live app. Frontend types regenerated with `npm run generate:api` |
+| Native full stack | FastAPI and Vite against PostgreSQL. Submission (202), deadlines, CSV headers and download, saves, calendar navigation and the Suggest form checked in Chromium through Playwright. No console errors. No horizontal overflow at 320, 390, 768 and 1280 px on all new routes |
+| Moderation CLI | `list`, `show`, `approve` and a refused second `approve` (exit code 1) ran against the demo database. See [screenshot](screenshots/phase-b-moderation-cli.png) |
+| Compose startup | Verified with Podman and Docker Compose 2.40.3. Steps: `build`, `up --wait postgres`, `run backend alembic upgrade head`, `up --wait`, both imports (24 and 8 inserted). Through Nginx on the frontend port: `/health` ok, SPA route 200, stats, submission 202, CSV 200. The 11th submission in the window returned 429 with `Retry-After`, which confirms the `X-Real-IP` key. `compose down` reported a rootless-network warning from Podman, and the leftover container and volume were removed by hand |
+| Dependencies | `pip-audit` found no known vulnerabilities in either Python lock. `npm audit --audit-level=low` found 0 |
+| Dataset | The seven new official entries validate as `OpportunityInput`. Their pages were read on 2026-12-02. Bolashak, MEXT and the Swedish Institute were left out because their official pages did not load. All entries remain unverified pending a maintainer check |
+
+Not done: an independent accessibility audit with assistive technology, human code review (requested through the pull request), and a GitHub Actions run, which starts when the branch is pushed.
