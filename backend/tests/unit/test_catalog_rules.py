@@ -89,3 +89,11 @@ async def test_service_pagination_and_missing_details():
     assert Page[int].build([], 0, 1, 20).total_pages == 0
     with pytest.raises(OpportunityNotFound):
         await service.details("missing")
+
+
+def test_moderation_slugs_are_ascii_and_bounded() -> None:
+    from app.apps.submissions.moderation import slugify
+
+    assert slugify("Türkiye Bursları — 2027!") == "turkiye-burslari-2027"
+    assert slugify("Ключ") == "opportunity"
+    assert len(slugify("a " * 200)) <= 160

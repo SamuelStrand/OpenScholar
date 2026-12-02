@@ -106,3 +106,14 @@ class OpportunityRepository:
 
     def add(self, opportunity: Opportunity) -> None:
         self.session.add(opportunity)
+
+    async def slug_exists(self, slug: str) -> bool:
+        return (
+            await self.session.scalar(select(Opportunity.id).where(Opportunity.slug == slug))
+            is not None
+        )
+
+    async def lock_by_slug(self, slug: str) -> Opportunity | None:
+        return await self.session.scalar(
+            select(Opportunity).where(Opportunity.slug == slug).with_for_update()
+        )

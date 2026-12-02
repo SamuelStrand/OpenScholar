@@ -1,4 +1,5 @@
 import asyncio
+from datetime import UTC, datetime
 from pathlib import Path
 
 from pydantic import TypeAdapter
@@ -6,7 +7,9 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.apps.opportunities.models import Opportunity
+from app.apps.opportunities.repository import OpportunityRepository
 from app.apps.opportunities.schemas import OpportunityInput
+from app.apps.opportunities.service import OpportunityService
 from app.core.config import Settings
 from app.db.session import create_engine
 
@@ -36,3 +39,15 @@ async def import_opportunities(path: Path, settings: Settings) -> tuple[int, int
     finally:
         await engine.dispose()
     return added, len(records) - added
+
+
+async def verify_opportunity(slug: str, settings: Settings) -> datetime:
+    """Record that a maintainer compared the entry with its official source just now."""
+    engine = create_engine(settings.database_url)
+    try:
+        async with async_sessionmaker(engine).begin() as session:
+            service = OpportunityService(OpportunityRepository(session))
+            opportunity = await service.mark_verified(slug, datetime.now(UTC))
+            return opportunity.last_verified_at
+    finally:
+        await engine.dispose()

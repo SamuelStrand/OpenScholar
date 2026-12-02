@@ -6,8 +6,9 @@ from app.apps.opportunities.enums import (
     EducationLevel,
     FundingType,
     PublicationStatus,
+    VerificationStatus,
 )
-from app.apps.opportunities.exceptions import OpportunityNotFound
+from app.apps.opportunities.exceptions import DemoCannotBeVerified, OpportunityNotFound
 from app.apps.opportunities.models import Opportunity
 from app.apps.opportunities.repository import OpportunityRepository
 from app.apps.opportunities.schemas import (
@@ -73,6 +74,20 @@ class OpportunityService:
 
     async def stats(self) -> CatalogStats:
         return await self.repository.stats()
+
+    async def slug_available(self, slug: str) -> bool:
+        return not await self.repository.slug_exists(slug)
+
+    async def mark_verified(self, slug: str, when: datetime) -> Opportunity:
+        """Record a maintainer's source check. Publication is a separate decision."""
+        opportunity = await self.repository.lock_by_slug(slug)
+        if opportunity is None:
+            raise OpportunityNotFound()
+        if opportunity.is_demo:
+            raise DemoCannotBeVerified()
+        opportunity.verification_status = VerificationStatus.VERIFIED
+        opportunity.last_verified_at = when
+        return opportunity
 
     def add_published(self, data: OpportunityInput) -> Opportunity:
         """Stage publication in the caller's session. The outer use case flushes and commits."""
