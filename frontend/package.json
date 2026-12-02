@@ -1,0 +1,49 @@
+{
+  "name": "openscholar-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "npm run typecheck && vite build",
+    "generate:api": "openapi-typescript ../docs/openapi.json -o src/shared/api/generated.ts"
+  },
+  "dependencies": {
+    "@radix-ui/react-slot": "^1",
+    "@tanstack/react-query": "^5",
+    "class-variance-authority": "^0.7",
+    "clsx": "^2",
+    "lucide-react": "^0.577",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-router": "^7",
+    "tailwind-merge": "^3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@tailwindcss/vite": "^4",
+    "@testing-library/jest-dom": "^6",
+    "@testing-library/react": "^16",
+    "@testing-library/user-event": "^14",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7",
+    "globals": "^16",
+    "jsdom": "^28",
+    "openapi-typescript": "^7",
+    "tailwindcss": "^4",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8",
+    "vite": "^8",
+    "vitest": "^4"
+  }
+}
