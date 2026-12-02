@@ -1,0 +1,13 @@
+name: Feature request
+description: Propose an improvement to OpenScholar
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem and suggested outcome
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Affected features and alternatives

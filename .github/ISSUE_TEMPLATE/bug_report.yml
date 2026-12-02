@@ -1,0 +1,16 @@
+name: Bug report
+description: Report a reproducible behavior problem
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Include the OS, browser and revision when relevant. Report security issues privately.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
