@@ -35,7 +35,7 @@ async def database(database_settings):
 
     async def clear():
         async with engine.begin() as connection:
-            await connection.execute(text("TRUNCATE opportunities"))
+            await connection.execute(text("TRUNCATE submissions, opportunities"))
 
     try:
         await clear()

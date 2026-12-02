@@ -1,6 +1,12 @@
 import { queryOptions } from '@tanstack/react-query'
 import { getJson } from '@/shared/api/client'
-import type { CatalogPageData, FilterOptions, OpportunityDetails } from '../types'
+import type {
+  CatalogPageData,
+  CatalogStats,
+  DeadlineCalendar,
+  FilterOptions,
+  OpportunityDetails,
+} from '../types'
 
 export const catalogQuery = (search: string) =>
   queryOptions({
@@ -19,3 +25,18 @@ export const opportunityQuery = (slug: string) =>
     queryFn: ({ signal }) =>
       getJson<OpportunityDetails>(`/api/v1/opportunities/${encodeURIComponent(slug)}`, signal),
   })
+
+export const deadlinesQuery = (start: string, end: string) =>
+  queryOptions({
+    queryKey: ['opportunities', 'deadlines', start, end],
+    queryFn: ({ signal }) =>
+      getJson<DeadlineCalendar>(
+        `/api/v1/deadlines?${new URLSearchParams({ start, end }).toString()}`,
+        signal,
+      ),
+  })
+
+export const statsQuery = queryOptions({
+  queryKey: ['opportunities', 'stats'],
+  queryFn: ({ signal }) => getJson<CatalogStats>('/api/v1/stats', signal),
+})

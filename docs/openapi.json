@@ -278,6 +278,70 @@
         }
       }
     },
+    "/api/v1/deadlines": {
+      "get": {
+        "tags": [
+          "opportunities"
+        ],
+        "summary": "Deadlines",
+        "description": "Fixed deadlines in a bounded UTC window, plus rolling entries listed separately.\n\nExpired deadlines are excluded unless `include_expired=true`. Unknown deadlines are omitted.",
+        "operationId": "deadlines_api_v1_deadlines_get",
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Start"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "title": "End"
+            }
+          },
+          {
+            "name": "include_expired",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Expired"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeadlineCalendar"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid window",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/categories": {
       "get": {
         "tags": [
@@ -340,6 +404,108 @@
                   "$ref": "#/components/schemas/CatalogStats"
                 }
               }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/submissions": {
+      "post": {
+        "tags": [
+          "submissions"
+        ],
+        "summary": "Submit",
+        "description": "Queue an account-free suggestion for private moderation. Nothing is published directly.",
+        "operationId": "submit_api_v1_submissions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmissionInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionReceipt"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request body too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid submission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many submissions from this client",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/export/json": {
+      "get": {
+        "tags": [
+          "exports"
+        ],
+        "summary": "Export Json",
+        "description": "Download every published record with license, attribution and export metadata.",
+        "operationId": "export_json_api_v1_export_json_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpportunityExport"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/export/csv": {
+      "get": {
+        "tags": [
+          "exports"
+        ],
+        "summary": "Export Csv",
+        "description": "Download published records as CSV. Formula-like cells are prefixed with an apostrophe.\n\nLicense and export date are sent in the Link and X-Export-Date headers.",
+        "operationId": "export_csv_api_v1_export_csv_get",
+        "responses": {
+          "200": {
+            "description": "UTF-8 CSV with a header row",
+            "content": {
+              "text/csv": {}
             }
           }
         }
@@ -419,6 +585,50 @@
           "label"
         ],
         "title": "CategoryOption"
+      },
+      "DeadlineCalendar": {
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End"
+          },
+          "fixed": {
+            "items": {
+              "$ref": "#/components/schemas/OpportunitySummary"
+            },
+            "type": "array",
+            "title": "Fixed",
+            "description": "Published fixed deadlines in the window [start, end), soonest first"
+          },
+          "rolling": {
+            "items": {
+              "$ref": "#/components/schemas/OpportunitySummary"
+            },
+            "type": "array",
+            "title": "Rolling",
+            "description": "Published entries that accept applications on a rolling basis"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "description": "True when more than 500 entries matched"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start",
+          "end",
+          "fixed",
+          "rolling",
+          "truncated"
+        ],
+        "title": "DeadlineCalendar"
       },
       "DeadlineStatus": {
         "type": "string",
@@ -516,6 +726,83 @@
           "error"
         ],
         "title": "ErrorResponse"
+      },
+      "ExportLicense": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "url"
+        ],
+        "title": "ExportLicense"
+      },
+      "ExportMetadata": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "exported_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Exported At"
+          },
+          "record_count": {
+            "type": "integer",
+            "title": "Record Count"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated"
+          },
+          "license": {
+            "$ref": "#/components/schemas/ExportLicense"
+          },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice"
+          },
+          "source": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Source"
+          },
+          "schema_url": {
+            "type": "string",
+            "title": "Schema Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "exported_at",
+          "record_count",
+          "truncated",
+          "license",
+          "attribution",
+          "notice",
+          "source",
+          "schema_url"
+        ],
+        "title": "ExportMetadata"
       },
       "FilterOptions": {
         "properties": {
@@ -709,6 +996,26 @@
         ],
         "title": "OpportunityDetails"
       },
+      "OpportunityExport": {
+        "properties": {
+          "metadata": {
+            "$ref": "#/components/schemas/ExportMetadata"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/OpportunityDetails"
+            },
+            "type": "array",
+            "title": "Records"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metadata",
+          "records"
+        ],
+        "title": "OpportunityExport"
+      },
       "OpportunitySummary": {
         "properties": {
           "id": {
@@ -828,6 +1135,147 @@
           "total_pages"
         ],
         "title": "Page[OpportunitySummary]"
+      },
+      "SubmissionInput": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Title"
+          },
+          "organization": {
+            "type": "string",
+            "maxLength": 180,
+            "minLength": 2,
+            "title": "Organization"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 20,
+            "title": "Description"
+          },
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Country"
+          },
+          "education_level": {
+            "$ref": "#/components/schemas/EducationLevel"
+          },
+          "funding_type": {
+            "$ref": "#/components/schemas/FundingType"
+          },
+          "funding_details": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Funding Details"
+          },
+          "eligibility": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 3,
+            "title": "Eligibility"
+          },
+          "application_url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Application Url"
+          },
+          "source_url": {
+            "type": "string",
+            "maxLength": 2083,
+            "minLength": 1,
+            "format": "uri",
+            "title": "Source Url"
+          },
+          "deadline": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deadline"
+          },
+          "is_rolling": {
+            "type": "boolean",
+            "title": "Is Rolling",
+            "default": false
+          },
+          "submitter_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 254,
+                "pattern": "^[^@\\s]{1,64}@[^@\\s]+\\.[^@\\s]+$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitter Email"
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Website",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "title",
+          "organization",
+          "description",
+          "category",
+          "country",
+          "education_level",
+          "funding_type",
+          "funding_details",
+          "eligibility",
+          "application_url",
+          "source_url"
+        ],
+        "title": "SubmissionInput",
+        "description": "Public proposal. Links are validated but never fetched by the server."
+      },
+      "SubmissionReceipt": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "const": "pending",
+            "title": "Status"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "message"
+        ],
+        "title": "SubmissionReceipt"
       },
       "VerificationStatus": {
         "type": "string",

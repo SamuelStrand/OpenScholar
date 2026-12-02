@@ -1,4 +1,17 @@
-# Phase A handoff
+# Handoff
+
+## Phase B status (2026-12-02)
+
+OS-06 to OS-10 are implemented on `feat/phase-b`. See the [backlog](BACKLOG.md) for commits and evidence, the [API reference](API.md) for the new endpoints and operator CLI, and [verification](VERIFICATION.md) for results. The Phase B notes below still describe the design that was followed.
+
+Release follow-ups:
+
+- Run `python -m app.cli verify-opportunity <slug>` for each official entry after comparing it with its source.
+- Do an accessibility review with a screen reader and keyboard on the new pages.
+- For more than one API worker, replace the in-memory submission limit with a shared store ([ADR-008](architecture/decisions/008-in-memory-submission-limit.md)).
+- Decide how long rejected suggestions and submitter emails are kept, and record it in the privacy policy.
+
+# Phase A handoff (original)
 
 Phase A delivers the public catalog from database to browser. The dataset is small and its official-source example has no maintainer verification yet. The health probe checks database connectivity. Apply migrations before using the catalog. Review [backlog](BACKLOG.md) for acceptance and verification status and [team](TEAM.md) for local Phase A implementation commits. Run `git log --oneline` to include the final handoff commit. Phase B begins with OS-06 and includes no prerequisite redesign. The root and nested AGENTS.md files are the persistent development instructions.
 

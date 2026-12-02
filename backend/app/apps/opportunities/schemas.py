@@ -97,6 +97,26 @@ class CatalogQuery(BaseModel):
         return self
 
 
+MAX_CALENDAR_DAYS = 400
+CALENDAR_LIMIT = 500
+
+
+class DeadlineQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    start: AwareDatetime
+    end: AwareDatetime
+    include_expired: bool = False
+
+    @model_validator(mode="after")
+    def validate_window(self) -> Self:
+        if self.start >= self.end:
+            raise ValueError("The calendar window must end after it starts")
+        if (self.end - self.start).days > MAX_CALENDAR_DAYS:
+            raise ValueError(f"The calendar window can span at most {MAX_CALENDAR_DAYS} days")
+        return self
+
+
 class OpportunitySummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -122,6 +142,18 @@ class OpportunityDetails(OpportunitySummary):
     application_url: HttpUrl
     source_url: HttpUrl
     last_verified_at: AwareDatetime | None
+
+
+class DeadlineCalendar(BaseModel):
+    start: AwareDatetime
+    end: AwareDatetime
+    fixed: list[OpportunitySummary] = Field(
+        description="Published fixed deadlines in the window [start, end), soonest first"
+    )
+    rolling: list[OpportunitySummary] = Field(
+        description="Published entries that accept applications on a rolling basis"
+    )
+    truncated: bool = Field(description=f"True when more than {CALENDAR_LIMIT} entries matched")
 
 
 class CategoryOption(BaseModel):

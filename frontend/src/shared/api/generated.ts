@@ -55,6 +55,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/deadlines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Deadlines
+         * @description Fixed deadlines in a bounded UTC window, plus rolling entries listed separately.
+         *
+         *     Expired deadlines are excluded unless `include_expired=true`. Unknown deadlines are omitted.
+         */
+        get: operations["deadlines_api_v1_deadlines_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/categories": {
         parameters: {
             query?: never;
@@ -106,6 +128,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Submit
+         * @description Queue an account-free suggestion for private moderation. Nothing is published directly.
+         */
+        post: operations["submit_api_v1_submissions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export/json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Json
+         * @description Download every published record with license, attribution and export metadata.
+         */
+        get: operations["export_json_api_v1_export_json_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/export/csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Csv
+         * @description Download published records as CSV. Formula-like cells are prefixed with an apostrophe.
+         *
+         *     License and export date are sent in the Link and X-Export-Date headers.
+         */
+        get: operations["export_csv_api_v1_export_csv_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -139,6 +223,34 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** DeadlineCalendar */
+        DeadlineCalendar: {
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+            /**
+             * Fixed
+             * @description Published fixed deadlines in the window [start, end), soonest first
+             */
+            fixed: components["schemas"]["OpportunitySummary"][];
+            /**
+             * Rolling
+             * @description Published entries that accept applications on a rolling basis
+             */
+            rolling: components["schemas"]["OpportunitySummary"][];
+            /**
+             * Truncated
+             * @description True when more than 500 entries matched
+             */
+            truncated: boolean;
+        };
         /**
          * DeadlineStatus
          * @enum {string}
@@ -170,6 +282,42 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorDetail"];
+        };
+        /** ExportLicense */
+        ExportLicense: {
+            /** Name */
+            name: string;
+            /**
+             * Url
+             * Format: uri
+             */
+            url: string;
+        };
+        /** ExportMetadata */
+        ExportMetadata: {
+            /** Title */
+            title: string;
+            /**
+             * Exported At
+             * Format: date-time
+             */
+            exported_at: string;
+            /** Record Count */
+            record_count: number;
+            /** Truncated */
+            truncated: boolean;
+            license: components["schemas"]["ExportLicense"];
+            /** Attribution */
+            attribution: string;
+            /** Notice */
+            notice: string;
+            /**
+             * Source
+             * Format: uri
+             */
+            source: string;
+            /** Schema Url */
+            schema_url: string;
         };
         /** FilterOptions */
         FilterOptions: {
@@ -239,6 +387,12 @@ export interface components {
             /** Last Verified At */
             last_verified_at: string | null;
         };
+        /** OpportunityExport */
+        OpportunityExport: {
+            metadata: components["schemas"]["ExportMetadata"];
+            /** Records */
+            records: components["schemas"]["OpportunityDetails"][];
+        };
         /** OpportunitySummary */
         OpportunitySummary: {
             /**
@@ -278,6 +432,66 @@ export interface components {
             page_size: number;
             /** Total Pages */
             total_pages: number;
+        };
+        /**
+         * SubmissionInput
+         * @description Public proposal. Links are validated but never fetched by the server.
+         */
+        SubmissionInput: {
+            /** Title */
+            title: string;
+            /** Organization */
+            organization: string;
+            /** Description */
+            description: string;
+            category: components["schemas"]["Category"];
+            /** Country */
+            country: string;
+            education_level: components["schemas"]["EducationLevel"];
+            funding_type: components["schemas"]["FundingType"];
+            /** Funding Details */
+            funding_details: string;
+            /** Eligibility */
+            eligibility: string;
+            /**
+             * Application Url
+             * Format: uri
+             */
+            application_url: string;
+            /**
+             * Source Url
+             * Format: uri
+             */
+            source_url: string;
+            /** Deadline */
+            deadline?: string | null;
+            /**
+             * Is Rolling
+             * @default false
+             */
+            is_rolling: boolean;
+            /** Submitter Email */
+            submitter_email?: string | null;
+            /**
+             * Website
+             * @default
+             */
+            website: string;
+        };
+        /** SubmissionReceipt */
+        SubmissionReceipt: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "pending";
+            /** Message */
+            message: string;
         };
         /**
          * VerificationStatus
@@ -401,6 +615,39 @@ export interface operations {
             };
         };
     };
+    deadlines_api_v1_deadlines_get: {
+        parameters: {
+            query: {
+                start: string;
+                end: string;
+                include_expired?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeadlineCalendar"];
+                };
+            };
+            /** @description Invalid window */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     categories_api_v1_categories_get: {
         parameters: {
             query?: never;
@@ -457,6 +704,97 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CatalogStats"];
+                };
+            };
+        };
+    };
+    submit_api_v1_submissions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmissionInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionReceipt"];
+                };
+            };
+            /** @description Request body too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Invalid submission */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Too many submissions from this client */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    export_json_api_v1_export_json_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpportunityExport"];
+                };
+            };
+        };
+    };
+    export_csv_api_v1_export_csv_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description UTF-8 CSV with a header row */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
                 };
             };
         };

@@ -7,6 +7,7 @@ from app.core.config import Settings
 from app.core.exception_handlers import register_exception_handlers
 from app.core.lifespan import lifespan
 from app.core.middleware import RequestSizeLimit, SafeRequestErrors
+from app.core.rate_limit import SlidingWindowLimiter
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -19,6 +20,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redoc_url=None,
     )
     application.state.settings = settings
+    application.state.submission_limiter = SlidingWindowLimiter(
+        settings.submission_rate_limit, settings.submission_rate_window_seconds
+    )
     register_exception_handlers(application)
     application.add_middleware(RequestSizeLimit, limit=settings.max_request_bytes)
     application.add_middleware(SafeRequestErrors)

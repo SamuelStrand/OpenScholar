@@ -21,6 +21,10 @@ export function AppLayout() {
             >
               Explore
             </Link>
+            <NavLink to="/deadlines">Deadlines</NavLink>
+            <NavLink to="/saved">Saved</NavLink>
+            <NavLink to="/submit">Suggest</NavLink>
+            <NavLink to="/open-data">Open data</NavLink>
             <NavLink to="/about">About</NavLink>
           </nav>
           <a
@@ -42,7 +46,11 @@ export function AppLayout() {
           <span>
             <strong>OpenScholar</strong> · A KBTU open-source project
           </span>
-          <Link to="/about">About the project</Link>
+          <span className="footer-links">
+            <Link to="/open-data">Open data</Link>
+            <Link to="/submit">Suggest an opportunity</Link>
+            <Link to="/about">About the project</Link>
+          </span>
         </div>
       </footer>
       <ScrollRestoration />

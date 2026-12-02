@@ -6,14 +6,18 @@ from app.apps.opportunities.enums import (
     EducationLevel,
     FundingType,
     PublicationStatus,
+    VerificationStatus,
 )
-from app.apps.opportunities.exceptions import OpportunityNotFound
+from app.apps.opportunities.exceptions import DemoCannotBeVerified, OpportunityNotFound
 from app.apps.opportunities.models import Opportunity
 from app.apps.opportunities.repository import OpportunityRepository
 from app.apps.opportunities.schemas import (
+    CALENDAR_LIMIT,
     CatalogQuery,
     CatalogStats,
     CategoryOption,
+    DeadlineCalendar,
+    DeadlineQuery,
     FilterOptions,
     OpportunityDetails,
     OpportunityInput,
@@ -57,6 +61,33 @@ class OpportunityService:
             raise OpportunityNotFound()
         return public_record(OpportunityDetails, opportunity, datetime.now(UTC))
 
+    async def deadlines(self, query: DeadlineQuery) -> DeadlineCalendar:
+        now = datetime.now(UTC)
+        fixed = await self.repository.deadlines(
+            query.start, query.end, None if query.include_expired else now, CALENDAR_LIMIT + 1
+        )
+        rolling = await self.repository.rolling(CALENDAR_LIMIT + 1)
+        return DeadlineCalendar(
+            start=query.start.astimezone(UTC),
+            end=query.end.astimezone(UTC),
+            fixed=[public_record(OpportunitySummary, item, now) for item in fixed[:CALENDAR_LIMIT]],
+            rolling=[
+                public_record(OpportunitySummary, item, now) for item in rolling[:CALENDAR_LIMIT]
+            ],
+            truncated=len(fixed) > CALENDAR_LIMIT or len(rolling) > CALENDAR_LIMIT,
+        )
+
+    async def public_extract(self, limit: int) -> tuple[list[OpportunityDetails], bool]:
+        """Every published record as its public detail projection, ordered by slug.
+
+        Includes expired entries, marked by deadline_status, so reusers see the full history.
+        Returns the records and whether the limit cut the extract short.
+        """
+        now = datetime.now(UTC)
+        rows = await self.repository.public_extract(limit + 1)
+        records = [public_record(OpportunityDetails, item, now) for item in rows[:limit]]
+        return records, len(rows) > limit
+
     @staticmethod
     def categories() -> list[CategoryOption]:
         return [
@@ -73,6 +104,20 @@ class OpportunityService:
 
     async def stats(self) -> CatalogStats:
         return await self.repository.stats()
+
+    async def slug_available(self, slug: str) -> bool:
+        return not await self.repository.slug_exists(slug)
+
+    async def mark_verified(self, slug: str, when: datetime) -> Opportunity:
+        """Record a maintainer's source check. Publication is a separate decision."""
+        opportunity = await self.repository.lock_by_slug(slug)
+        if opportunity is None:
+            raise OpportunityNotFound()
+        if opportunity.is_demo:
+            raise DemoCannotBeVerified()
+        opportunity.verification_status = VerificationStatus.VERIFIED
+        opportunity.last_verified_at = when
+        return opportunity
 
     def add_published(self, data: OpportunityInput) -> Opportunity:
         """Stage publication in the caller's session. The outer use case flushes and commits."""

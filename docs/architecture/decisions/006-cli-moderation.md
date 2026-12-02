@@ -18,4 +18,4 @@ Maintainers need deployment access and documented operational steps. A public ad
 
 ## Status
 
-Planned for OS-07.
+Accepted and implemented in OS-07 (`python -m app.cli submissions …`). Row locking makes repeated or concurrent approvals safe.
