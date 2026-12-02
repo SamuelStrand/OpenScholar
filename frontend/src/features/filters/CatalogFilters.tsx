@@ -187,7 +187,6 @@ export function CatalogFilters({ params, options, onChange, onClear }: FiltersPr
         </div>
         <details
           className="deadline-filters"
-          key={String(params.has('deadline_from') || params.has('deadline_to'))}
           open={params.has('deadline_from') || params.has('deadline_to') || undefined}
         >
           <summary>
