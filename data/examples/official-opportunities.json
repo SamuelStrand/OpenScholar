@@ -1,0 +1,21 @@
+[
+  {
+    "slug": "oxford-clarendon-scholarship",
+    "title": "Clarendon Scholarship",
+    "organization": "University of Oxford",
+    "description": "Clarendon funds graduate study at Oxford. Applicants are considered through their course application. Check the relevant course page for its funding deadline and application process.",
+    "category": "scholarship",
+    "country": "United Kingdom",
+    "education_level": "graduate",
+    "funding_type": "fully_funded",
+    "funding_details": "The award covers course fees and provides a grant toward living costs. Consult Oxford’s guidance for the terms that apply to your course and mode of study.",
+    "eligibility": "Apply for a new Master’s or DPhil course by its applicable December or January funding deadline. Clarendon considers candidates across subject areas and nationalities.",
+    "application_url": "https://www.ox.ac.uk/admissions/graduate/courses",
+    "source_url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
+    "deadline": null,
+    "is_rolling": false,
+    "publication_status": "published",
+    "verification_status": "unverified",
+    "is_demo": false
+  }
+]

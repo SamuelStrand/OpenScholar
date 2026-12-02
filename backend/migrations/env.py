@@ -2,6 +2,7 @@ import asyncio
 
 from alembic import context
 
+from app.apps.opportunities import models  # noqa: F401
 from app.core.config import Settings
 from app.db.base import Base
 from app.db.session import create_engine

@@ -1,0 +1,83 @@
+from datetime import UTC, datetime
+
+from app.apps.opportunities.enums import (
+    CATEGORY_LABELS,
+    DeadlineStatus,
+    EducationLevel,
+    FundingType,
+    PublicationStatus,
+)
+from app.apps.opportunities.exceptions import OpportunityNotFound
+from app.apps.opportunities.models import Opportunity
+from app.apps.opportunities.repository import OpportunityRepository
+from app.apps.opportunities.schemas import (
+    CatalogQuery,
+    CatalogStats,
+    CategoryOption,
+    FilterOptions,
+    OpportunityDetails,
+    OpportunityInput,
+    OpportunitySummary,
+)
+from app.shared.pagination import Page
+
+
+def deadline_status(deadline: datetime | None, rolling: bool, now: datetime) -> DeadlineStatus:
+    if rolling:
+        return DeadlineStatus.ROLLING
+    if deadline is None:
+        return DeadlineStatus.UNKNOWN
+    return DeadlineStatus.EXPIRED if deadline < now else DeadlineStatus.UPCOMING
+
+
+def public_record[T: OpportunitySummary](
+    model: type[T], opportunity: Opportunity, now: datetime
+) -> T:
+    # Read only attributes named by the public schema.
+    fields = {
+        name: getattr(opportunity, name) for name in model.model_fields if name != "deadline_status"
+    }
+    fields["deadline_status"] = deadline_status(opportunity.deadline, opportunity.is_rolling, now)
+    return model.model_validate(fields)
+
+
+class OpportunityService:
+    def __init__(self, repository: OpportunityRepository) -> None:
+        self.repository = repository
+
+    async def catalog(self, query: CatalogQuery) -> Page[OpportunitySummary]:
+        now = datetime.now(UTC)
+        results, total = await self.repository.catalog(query, now)
+        items = [public_record(OpportunitySummary, item, now) for item in results]
+        return Page[OpportunitySummary].build(items, total, query.page, query.page_size)
+
+    async def details(self, slug: str) -> OpportunityDetails:
+        opportunity = await self.repository.find_public(slug)
+        if opportunity is None:
+            raise OpportunityNotFound()
+        return public_record(OpportunityDetails, opportunity, datetime.now(UTC))
+
+    @staticmethod
+    def categories() -> list[CategoryOption]:
+        return [
+            CategoryOption(value=value, label=label) for value, label in CATEGORY_LABELS.items()
+        ]
+
+    async def filters(self) -> FilterOptions:
+        return FilterOptions(
+            categories=self.categories(),
+            countries=await self.repository.countries(),
+            education_levels=list(EducationLevel),
+            funding_types=list(FundingType),
+        )
+
+    async def stats(self) -> CatalogStats:
+        return await self.repository.stats()
+
+    def add_published(self, data: OpportunityInput) -> Opportunity:
+        """Stage publication in the caller's session. The outer use case flushes and commits."""
+        fields = data.model_dump(exclude={"publication_status"})
+        fields.update(application_url=str(data.application_url), source_url=str(data.source_url))
+        opportunity = Opportunity(**fields, publication_status=PublicationStatus.PUBLISHED)
+        self.repository.add(opportunity)
+        return opportunity
