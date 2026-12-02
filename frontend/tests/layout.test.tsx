@@ -4,9 +4,12 @@ import { expect, test } from 'vitest'
 import { AppLayout } from '@/shared/layouts/AppLayout'
 
 test('offers keyboard access to the main content and catalog navigation', () => {
-  const router = createMemoryRouter([{ element: <AppLayout />, children: [
-    { index: true, element: <h1>Explore opportunities</h1> },
-  ] }])
+  const router = createMemoryRouter([
+    {
+      element: <AppLayout />,
+      children: [{ index: true, element: <h1>Explore opportunities</h1> }],
+    },
+  ])
   render(<RouterProvider router={router} />)
   expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#main')
   expect(screen.getByRole('main')).toContainElement(screen.getByRole('heading', { level: 1 }))

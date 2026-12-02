@@ -1,26 +1,47 @@
 import { ArrowUpRight, Github } from 'lucide-react'
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 
 export function AppLayout() {
+  const { pathname } = useLocation()
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <header className="site-header">
         <div className="shell header-inner">
-          <Link className="brand" to="/"><img src="/mark.svg" width="34" height="34" alt="" />OpenScholar</Link>
+          <Link className="brand" to="/">
+            <img src="/mark.svg" width="34" height="34" alt="" />
+            OpenScholar
+          </Link>
           <nav aria-label="Main navigation">
-            <NavLink to="/">Explore</NavLink>
+            <Link
+              to="/"
+              aria-current={pathname === '/' || pathname === '/opportunities' ? 'page' : undefined}
+            >
+              Explore
+            </Link>
             <NavLink to="/about">About</NavLink>
           </nav>
-          <a className="repository-link" href="https://github.com/SamuelStrand/OpenScholar" aria-label="OpenScholar on GitHub">
-            <Github size={17} aria-hidden="true" /><span>GitHub</span><ArrowUpRight size={14} aria-hidden="true" />
+          <a
+            className="repository-link"
+            href="https://github.com/SamuelStrand/OpenScholar"
+            aria-label="OpenScholar on GitHub"
+          >
+            <Github size={17} aria-hidden="true" />
+            <span>GitHub</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </div>
       </header>
-      <main id="main" tabIndex={-1}><Outlet /></main>
+      <main id="main" tabIndex={-1}>
+        <Outlet />
+      </main>
       <footer className="site-footer">
         <div className="shell footer-inner">
-          <span><strong>OpenScholar</strong> · A KBTU open-source project</span>
+          <span>
+            <strong>OpenScholar</strong> · A KBTU open-source project
+          </span>
           <Link to="/about">About the project</Link>
         </div>
       </footer>

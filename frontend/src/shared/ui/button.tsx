@@ -4,12 +4,17 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/shared/utils/cn'
 
 const buttonVariants = cva('button', {
-  variants: { variant: { default: 'button-primary', outline: 'button-outline', ghost: 'button-ghost' } },
+  variants: {
+    variant: { default: 'button-primary', outline: 'button-outline', ghost: 'button-ghost' },
+  },
   defaultVariants: { variant: 'default' },
 })
 
 export function Button({
-  className, variant, asChild, ...props
+  className,
+  variant,
+  asChild,
+  ...props
 }: ComponentProps<'button'> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
   const Component = asChild ? Slot : 'button'
   return <Component className={cn(buttonVariants({ variant, className }))} {...props} />
